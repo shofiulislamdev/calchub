@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { History, Moon, Sun } from 'lucide-react';
+import AreaCalculator from './components/AreaCalculator.jsx';
 import BmiCalculator from './components/BmiCalculator.jsx';
 import HistoryPanel from './components/HistoryPanel.jsx';
 import ScientificCalculator from './components/ScientificCalculator.jsx';
@@ -15,6 +16,7 @@ const MODES = [
   { id: 'standard', label: 'Standard' },
   { id: 'scientific', label: 'Scientific' },
   { id: 'bmi', label: 'BMI' },
+  { id: 'area', label: 'Area' },
 ];
 
 function loadStoredHistory() {
@@ -43,7 +45,7 @@ function loadStoredTheme() {
 function loadStoredMode() {
   try {
     const saved = window.localStorage.getItem(MODE_STORAGE_KEY);
-    if (saved === 'scientific' || saved === 'bmi') return saved;
+    if (saved === 'scientific' || saved === 'bmi' || saved === 'area') return saved;
     return 'standard';
   } catch {
     return 'standard';
@@ -59,6 +61,7 @@ export default function App() {
   const [recalledStandard, setRecalledStandard] = useState(null);
   const [recalledScientific, setRecalledScientific] = useState(null);
   const [recalledBmi, setRecalledBmi] = useState(null);
+  const [recalledArea, setRecalledArea] = useState(null);
 
   // Sync dark mode class with <html>
   useEffect(() => {
@@ -110,12 +113,16 @@ export default function App() {
         ? 'scientific'
         : item.mode === 'bmi'
         ? 'bmi'
+        : item.mode === 'area'
+        ? 'area'
         : 'standard';
     setMode(targetMode);
     if (targetMode === 'scientific') {
       setRecalledScientific(item);
     } else if (targetMode === 'bmi') {
       setRecalledBmi(item);
+    } else if (targetMode === 'area') {
+      setRecalledArea(item);
     } else {
       setRecalledStandard(item);
     }
@@ -133,6 +140,7 @@ export default function App() {
   const clearRecalledStandard = useCallback(() => setRecalledStandard(null), []);
   const clearRecalledScientific = useCallback(() => setRecalledScientific(null), []);
   const clearRecalledBmi = useCallback(() => setRecalledBmi(null), []);
+  const clearRecalledArea = useCallback(() => setRecalledArea(null), []);
 
   return (
     <div className="min-h-screen studio-canvas text-[#111827] dark:text-[#F0F3F6] flex flex-col transition-colors duration-300">
@@ -204,7 +212,7 @@ export default function App() {
                 aria-selected={isSelected}
                 onClick={() => setMode(tab.id)}
                 className={[
-                  'relative px-5 py-2 rounded-xl text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0',
+                  'relative px-3.5 sm:px-5 py-2 rounded-xl text-[13px] sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0',
                   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60',
                   isSelected
                     ? 'text-[#111827] dark:text-[#F9FAFB]'
@@ -235,6 +243,8 @@ export default function App() {
                 ? 'Scientific calculator'
                 : mode === 'bmi'
                 ? 'BMI calculator'
+                : mode === 'area'
+                ? 'Area calculator'
                 : 'Standard calculator'
             }
             className={[
@@ -292,6 +302,22 @@ export default function App() {
                   onAddHistory={handleAddHistory}
                   recalledEntry={recalledBmi}
                   onRecallConsumed={clearRecalledBmi}
+                />
+              </motion.div>
+              <motion.div
+                initial={false}
+                animate={
+                  mode === 'area'
+                    ? { opacity: 1, y: 0, scale: 1 }
+                    : { opacity: 0, y: 6, scale: 0.99 }
+                }
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className={mode === 'area' ? 'flex-1 flex flex-col' : 'hidden'}
+              >
+                <AreaCalculator
+                  onAddHistory={handleAddHistory}
+                  recalledEntry={recalledArea}
+                  onRecallConsumed={clearRecalledArea}
                 />
               </motion.div>
             </div>

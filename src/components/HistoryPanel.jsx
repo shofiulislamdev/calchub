@@ -99,8 +99,18 @@ export default function HistoryPanel({
                             </span>
                           </>
                         )}
+                        {item.mode === 'area' && (
+                          <>
+                            <span className="font-sans text-[11px] text-[#9CA3AF] dark:text-[#64748B]">
+                              Area
+                            </span>
+                            <span className="mx-1.5 text-[#D1D5DB] dark:text-[#334155]" aria-hidden="true">
+                              ·
+                            </span>
+                          </>
+                        )}
                         {item.expression}
-                        {item.mode === 'bmi' ? '' : ' ='}
+                        {item.mode === 'bmi' || item.mode === 'area' ? '' : ' ='}
                       </div>
                       <div className="flex items-baseline justify-end gap-2 mt-0.5">
                         {item.mode === 'bmi' && item.categoryLabel && (
@@ -109,7 +119,9 @@ export default function HistoryPanel({
                           </span>
                         )}
                         <span className="font-mono text-lg font-semibold text-[#111827] dark:text-[#F3F4F6] tabular-nums truncate">
-                          {item.mode === 'bmi' ? item.result : formatDisplayValue(item.result)}
+                          {item.mode === 'bmi' || item.mode === 'area'
+                            ? item.result
+                            : formatDisplayValue(item.result)}
                         </span>
                       </div>
                     </button>
