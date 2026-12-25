@@ -5,6 +5,7 @@ import AreaCalculator from './components/AreaCalculator.jsx';
 import BmiCalculator from './components/BmiCalculator.jsx';
 import DataCalculator from './components/DataCalculator.jsx';
 import HistoryPanel from './components/HistoryPanel.jsx';
+import LengthCalculator from './components/LengthCalculator.jsx';
 import ScientificCalculator from './components/ScientificCalculator.jsx';
 import StandardCalculator from './components/StandardCalculator.jsx';
 
@@ -19,6 +20,7 @@ const MODES = [
   { id: 'bmi', label: 'BMI' },
   { id: 'area', label: 'Area' },
   { id: 'data', label: 'Data' },
+  { id: 'length', label: 'Length' },
 ];
 
 function loadStoredHistory() {
@@ -51,7 +53,8 @@ function loadStoredMode() {
       saved === 'scientific' ||
       saved === 'bmi' ||
       saved === 'area' ||
-      saved === 'data'
+      saved === 'data' ||
+      saved === 'length'
     ) {
       return saved;
     }
@@ -72,6 +75,7 @@ export default function App() {
   const [recalledBmi, setRecalledBmi] = useState(null);
   const [recalledArea, setRecalledArea] = useState(null);
   const [recalledData, setRecalledData] = useState(null);
+  const [recalledLength, setRecalledLength] = useState(null);
 
   // Sync dark mode class with <html>
   useEffect(() => {
@@ -127,7 +131,9 @@ export default function App() {
             ? 'area'
             : item.mode === 'data'
               ? 'data'
-              : 'standard';
+              : item.mode === 'length'
+                ? 'length'
+                : 'standard';
     setMode(targetMode);
     if (targetMode === 'scientific') {
       setRecalledScientific(item);
@@ -137,6 +143,8 @@ export default function App() {
       setRecalledArea(item);
     } else if (targetMode === 'data') {
       setRecalledData(item);
+    } else if (targetMode === 'length') {
+      setRecalledLength(item);
     } else {
       setRecalledStandard(item);
     }
@@ -156,6 +164,7 @@ export default function App() {
   const clearRecalledBmi = useCallback(() => setRecalledBmi(null), []);
   const clearRecalledArea = useCallback(() => setRecalledArea(null), []);
   const clearRecalledData = useCallback(() => setRecalledData(null), []);
+  const clearRecalledLength = useCallback(() => setRecalledLength(null), []);
 
   return (
     <div className="min-h-screen studio-canvas text-[#111827] dark:text-[#F0F3F6] flex flex-col transition-colors duration-300">
@@ -262,7 +271,9 @@ export default function App() {
                     ? 'Area calculator'
                     : mode === 'data'
                       ? 'Data calculator'
-                      : 'Standard calculator'
+                      : mode === 'length'
+                        ? 'Length calculator'
+                        : 'Standard calculator'
             }
             className={[
               'w-full lg:max-w-none lg:col-span-7 rounded-[28px] bg-white dark:bg-[#161B22] border border-[#E2E6EC] dark:border-[#262E3B] shadow-[0_20px_50px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] p-5 sm:p-6 flex flex-col justify-between transition-[max-width] duration-200',
@@ -351,6 +362,22 @@ export default function App() {
                   onAddHistory={handleAddHistory}
                   recalledEntry={recalledData}
                   onRecallConsumed={clearRecalledData}
+                />
+              </motion.div>
+              <motion.div
+                initial={false}
+                animate={
+                  mode === 'length'
+                    ? { opacity: 1, y: 0, scale: 1 }
+                    : { opacity: 0, y: 6, scale: 0.99 }
+                }
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className={mode === 'length' ? 'flex-1 flex flex-col' : 'hidden'}
+              >
+                <LengthCalculator
+                  onAddHistory={handleAddHistory}
+                  recalledEntry={recalledLength}
+                  onRecallConsumed={clearRecalledLength}
                 />
               </motion.div>
             </div>

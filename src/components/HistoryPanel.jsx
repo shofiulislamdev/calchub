@@ -119,8 +119,21 @@ export default function HistoryPanel({
                             </span>
                           </>
                         )}
+                        {item.mode === 'length' && (
+                          <>
+                            <span className="font-sans text-[11px] text-[#9CA3AF] dark:text-[#64748B]">
+                              Length
+                            </span>
+                            <span className="mx-1.5 text-[#D1D5DB] dark:text-[#334155]" aria-hidden="true">
+                              ·
+                            </span>
+                          </>
+                        )}
                         {item.expression}
-                        {item.mode === 'bmi' || item.mode === 'area' || item.mode === 'data'
+                        {item.mode === 'bmi' ||
+                        item.mode === 'area' ||
+                        item.mode === 'data' ||
+                        item.mode === 'length'
                           ? ''
                           : ' ='}
                       </div>
@@ -136,7 +149,10 @@ export default function HistoryPanel({
                           </span>
                         )}
                         <span className="font-mono text-lg font-semibold text-[#111827] dark:text-[#F3F4F6] tabular-nums truncate">
-                          {item.mode === 'bmi' || item.mode === 'area' || item.mode === 'data'
+                          {item.mode === 'bmi' ||
+                          item.mode === 'area' ||
+                          item.mode === 'data' ||
+                          item.mode === 'length'
                             ? item.result
                             : formatDisplayValue(item.result)}
                         </span>
