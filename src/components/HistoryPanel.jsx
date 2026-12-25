@@ -2,6 +2,25 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Trash2, X } from 'lucide-react';
 import { formatDisplayValue } from '../utils/calculatorEngine.js';
 
+const MODE_LABELS = {
+  scientific: 'Sci',
+  bmi: 'BMI',
+  area: 'Area',
+  data: 'Data',
+  length: 'Length',
+  mass: 'Mass',
+  temperature: 'Temp',
+};
+
+const PREFORMATTED_MODES = new Set([
+  'bmi',
+  'area',
+  'data',
+  'length',
+  'mass',
+  'temperature',
+]);
+
 export default function HistoryPanel({
   history,
   onSelectEntry,
@@ -79,50 +98,10 @@ export default function HistoryPanel({
                       className="flex-1 text-right px-3 py-2.5 cursor-pointer rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60"
                     >
                       <div className="font-mono text-xs text-[#6B7280] dark:text-[#8B95A5] truncate tabular-nums">
-                        {item.mode === 'scientific' && (
+                        {MODE_LABELS[item.mode] && (
                           <>
                             <span className="font-sans text-[11px] text-[#9CA3AF] dark:text-[#64748B]">
-                              Sci
-                            </span>
-                            <span className="mx-1.5 text-[#D1D5DB] dark:text-[#334155]" aria-hidden="true">
-                              ·
-                            </span>
-                          </>
-                        )}
-                        {item.mode === 'bmi' && (
-                          <>
-                            <span className="font-sans text-[11px] text-[#9CA3AF] dark:text-[#64748B]">
-                              BMI
-                            </span>
-                            <span className="mx-1.5 text-[#D1D5DB] dark:text-[#334155]" aria-hidden="true">
-                              ·
-                            </span>
-                          </>
-                        )}
-                        {item.mode === 'area' && (
-                          <>
-                            <span className="font-sans text-[11px] text-[#9CA3AF] dark:text-[#64748B]">
-                              Area
-                            </span>
-                            <span className="mx-1.5 text-[#D1D5DB] dark:text-[#334155]" aria-hidden="true">
-                              ·
-                            </span>
-                          </>
-                        )}
-                        {item.mode === 'data' && (
-                          <>
-                            <span className="font-sans text-[11px] text-[#9CA3AF] dark:text-[#64748B]">
-                              Data
-                            </span>
-                            <span className="mx-1.5 text-[#D1D5DB] dark:text-[#334155]" aria-hidden="true">
-                              ·
-                            </span>
-                          </>
-                        )}
-                        {item.mode === 'length' && (
-                          <>
-                            <span className="font-sans text-[11px] text-[#9CA3AF] dark:text-[#64748B]">
-                              Length
+                              {MODE_LABELS[item.mode]}
                             </span>
                             <span className="mx-1.5 text-[#D1D5DB] dark:text-[#334155]" aria-hidden="true">
                               ·
@@ -130,12 +109,7 @@ export default function HistoryPanel({
                           </>
                         )}
                         {item.expression}
-                        {item.mode === 'bmi' ||
-                        item.mode === 'area' ||
-                        item.mode === 'data' ||
-                        item.mode === 'length'
-                          ? ''
-                          : ' ='}
+                        {PREFORMATTED_MODES.has(item.mode) ? '' : ' ='}
                       </div>
                       <div className="flex items-baseline justify-end gap-2 mt-0.5">
                         {item.mode === 'bmi' && item.categoryLabel && (
@@ -149,10 +123,7 @@ export default function HistoryPanel({
                           </span>
                         )}
                         <span className="font-mono text-lg font-semibold text-[#111827] dark:text-[#F3F4F6] tabular-nums truncate">
-                          {item.mode === 'bmi' ||
-                          item.mode === 'area' ||
-                          item.mode === 'data' ||
-                          item.mode === 'length'
+                          {PREFORMATTED_MODES.has(item.mode)
                             ? item.result
                             : formatDisplayValue(item.result)}
                         </span>

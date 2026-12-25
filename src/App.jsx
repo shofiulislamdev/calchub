@@ -6,8 +6,10 @@ import BmiCalculator from './components/BmiCalculator.jsx';
 import DataCalculator from './components/DataCalculator.jsx';
 import HistoryPanel from './components/HistoryPanel.jsx';
 import LengthCalculator from './components/LengthCalculator.jsx';
+import MassCalculator from './components/MassCalculator.jsx';
 import ScientificCalculator from './components/ScientificCalculator.jsx';
 import StandardCalculator from './components/StandardCalculator.jsx';
+import TemperatureCalculator from './components/TemperatureCalculator.jsx';
 
 const HISTORY_STORAGE_KEY = 'calcura_history_v1';
 const THEME_STORAGE_KEY = 'calcura_theme_v1';
@@ -21,6 +23,8 @@ const MODES = [
   { id: 'area', label: 'Area' },
   { id: 'data', label: 'Data' },
   { id: 'length', label: 'Length' },
+  { id: 'mass', label: 'Mass' },
+  { id: 'temperature', label: 'Temp' },
 ];
 
 function loadStoredHistory() {
@@ -54,7 +58,9 @@ function loadStoredMode() {
       saved === 'bmi' ||
       saved === 'area' ||
       saved === 'data' ||
-      saved === 'length'
+      saved === 'length' ||
+      saved === 'mass' ||
+      saved === 'temperature'
     ) {
       return saved;
     }
@@ -76,6 +82,8 @@ export default function App() {
   const [recalledArea, setRecalledArea] = useState(null);
   const [recalledData, setRecalledData] = useState(null);
   const [recalledLength, setRecalledLength] = useState(null);
+  const [recalledMass, setRecalledMass] = useState(null);
+  const [recalledTemp, setRecalledTemp] = useState(null);
 
   // Sync dark mode class with <html>
   useEffect(() => {
@@ -126,14 +134,18 @@ export default function App() {
       item.mode === 'scientific'
         ? 'scientific'
         : item.mode === 'bmi'
-          ? 'bmi'
-          : item.mode === 'area'
-            ? 'area'
-            : item.mode === 'data'
-              ? 'data'
-              : item.mode === 'length'
-                ? 'length'
-                : 'standard';
+        ? 'bmi'
+        : item.mode === 'area'
+        ? 'area'
+        : item.mode === 'data'
+        ? 'data'
+        : item.mode === 'length'
+        ? 'length'
+        : item.mode === 'mass'
+        ? 'mass'
+        : item.mode === 'temperature'
+        ? 'temperature'
+        : 'standard';
     setMode(targetMode);
     if (targetMode === 'scientific') {
       setRecalledScientific(item);
@@ -145,6 +157,10 @@ export default function App() {
       setRecalledData(item);
     } else if (targetMode === 'length') {
       setRecalledLength(item);
+    } else if (targetMode === 'mass') {
+      setRecalledMass(item);
+    } else if (targetMode === 'temperature') {
+      setRecalledTemp(item);
     } else {
       setRecalledStandard(item);
     }
@@ -165,6 +181,8 @@ export default function App() {
   const clearRecalledArea = useCallback(() => setRecalledArea(null), []);
   const clearRecalledData = useCallback(() => setRecalledData(null), []);
   const clearRecalledLength = useCallback(() => setRecalledLength(null), []);
+  const clearRecalledMass = useCallback(() => setRecalledMass(null), []);
+  const clearRecalledTemp = useCallback(() => setRecalledTemp(null), []);
 
   return (
     <div className="min-h-screen studio-canvas text-[#111827] dark:text-[#F0F3F6] flex flex-col transition-colors duration-300">
@@ -266,14 +284,18 @@ export default function App() {
               mode === 'scientific'
                 ? 'Scientific calculator'
                 : mode === 'bmi'
-                  ? 'BMI calculator'
-                  : mode === 'area'
-                    ? 'Area calculator'
-                    : mode === 'data'
-                      ? 'Data calculator'
-                      : mode === 'length'
-                        ? 'Length calculator'
-                        : 'Standard calculator'
+                ? 'BMI calculator'
+                : mode === 'area'
+                ? 'Area calculator'
+                : mode === 'data'
+                ? 'Data calculator'
+                : mode === 'length'
+                ? 'Length calculator'
+                : mode === 'mass'
+                ? 'Mass calculator'
+                : mode === 'temperature'
+                ? 'Temperature calculator'
+                : 'Standard calculator'
             }
             className={[
               'w-full lg:max-w-none lg:col-span-7 rounded-[28px] bg-white dark:bg-[#161B22] border border-[#E2E6EC] dark:border-[#262E3B] shadow-[0_20px_50px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] p-5 sm:p-6 flex flex-col justify-between transition-[max-width] duration-200',
@@ -378,6 +400,38 @@ export default function App() {
                   onAddHistory={handleAddHistory}
                   recalledEntry={recalledLength}
                   onRecallConsumed={clearRecalledLength}
+                />
+              </motion.div>
+              <motion.div
+                initial={false}
+                animate={
+                  mode === 'mass'
+                    ? { opacity: 1, y: 0, scale: 1 }
+                    : { opacity: 0, y: 6, scale: 0.99 }
+                }
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className={mode === 'mass' ? 'flex-1 flex flex-col' : 'hidden'}
+              >
+                <MassCalculator
+                  onAddHistory={handleAddHistory}
+                  recalledEntry={recalledMass}
+                  onRecallConsumed={clearRecalledMass}
+                />
+              </motion.div>
+              <motion.div
+                initial={false}
+                animate={
+                  mode === 'temperature'
+                    ? { opacity: 1, y: 0, scale: 1 }
+                    : { opacity: 0, y: 6, scale: 0.99 }
+                }
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className={mode === 'temperature' ? 'flex-1 flex flex-col' : 'hidden'}
+              >
+                <TemperatureCalculator
+                  onAddHistory={handleAddHistory}
+                  recalledEntry={recalledTemp}
+                  onRecallConsumed={clearRecalledTemp}
                 />
               </motion.div>
             </div>
