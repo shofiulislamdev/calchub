@@ -43,7 +43,7 @@ export default function Display({
   };
 
   return (
-    <div className="relative rounded-2xl bg-[#F3F4F6] dark:bg-[#0E131A] border border-[#E5E7EB]/90 dark:border-[#232B38] px-5 pt-4 pb-5 flex flex-col justify-between min-h-[154px] sm:min-h-[164px] overflow-hidden">
+    <div className="relative rounded-2xl display-surface border border-[#DCE4F0] dark:border-[#243045] px-5 pt-4 pb-5 flex flex-col justify-between min-h-[154px] sm:min-h-[164px] overflow-hidden">
       {/* Top row: expression trail + quiet copy button */}
       <div className="flex items-start justify-between gap-3 min-h-[26px]">
         <AnimatePresence mode="wait">

@@ -17,14 +17,14 @@ const MODE_STORAGE_KEY = 'calchub_mode_v1';
 const MAX_HISTORY_ITEMS = 40;
 
 const MODES = [
-  { id: 'standard', label: 'Standard' },
-  { id: 'scientific', label: 'Scientific' },
-  { id: 'bmi', label: 'BMI' },
-  { id: 'area', label: 'Area' },
-  { id: 'data', label: 'Data' },
-  { id: 'length', label: 'Length' },
-  { id: 'mass', label: 'Mass' },
-  { id: 'temperature', label: 'Temp' },
+  { id: 'standard', label: 'Standard', activeClass: 'text-[#1D4ED8] dark:text-[#60A5FA]' },
+  { id: 'scientific', label: 'Scientific', activeClass: 'text-[#4F46E5] dark:text-[#818CF8]' },
+  { id: 'bmi', label: 'BMI', activeClass: 'text-[#059669] dark:text-[#34D399]' },
+  { id: 'area', label: 'Area', activeClass: 'text-[#0284C7] dark:text-[#38BDF8]' },
+  { id: 'data', label: 'Data', activeClass: 'text-[#4338CA] dark:text-[#A5B4FC]' },
+  { id: 'length', label: 'Length', activeClass: 'text-[#0D9488] dark:text-[#2DD4BF]' },
+  { id: 'mass', label: 'Mass', activeClass: 'text-[#D97706] dark:text-[#FBBF24]' },
+  { id: 'temperature', label: 'Temp', activeClass: 'text-[#E11D48] dark:text-[#FB7185]' },
 ];
 
 function loadStoredHistory() {
@@ -188,8 +188,11 @@ export default function App() {
     <div className="min-h-screen studio-canvas text-[#111827] dark:text-[#F0F3F6] flex flex-col transition-colors duration-300">
       {/* Clean single-row header */}
       <header className="w-full max-w-5xl mx-auto px-5 sm:px-8 pt-6 pb-2 flex items-center justify-between gap-4">
-        <span className="text-lg font-semibold tracking-tight text-[#111827] dark:text-[#F9FAFB] whitespace-nowrap shrink-0">
-          Calchub
+        <span className="text-xl font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] whitespace-nowrap shrink-0">
+          Calc
+          <span className="bg-gradient-to-r from-[#2563EB] via-[#4F46E5] to-[#0D9488] bg-clip-text text-transparent">
+            hub
+          </span>
         </span>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -240,7 +243,7 @@ export default function App() {
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-4 pb-10 flex flex-col items-center justify-center">
         {/* Interactive Mode Switcher */}
         <div
-          className="inline-flex items-center p-1 rounded-2xl bg-[#E9ECF0]/85 dark:bg-[#161B22] border border-[#DCE1E8] dark:border-[#262E3B] mb-6 max-w-full overflow-x-auto"
+          className="inline-flex items-center p-1 rounded-2xl bg-white/70 dark:bg-[#131A29]/85 backdrop-blur-md border border-[#DCE3EE] dark:border-[#243045] shadow-[0_6px_20px_-10px_rgba(30,58,138,0.12)] mb-6 max-w-full overflow-x-auto history-scroll"
           role="tablist"
           aria-label="Calculator mode"
         >
@@ -254,18 +257,18 @@ export default function App() {
                 aria-selected={isSelected}
                 onClick={() => setMode(tab.id)}
                 className={[
-                  'relative px-3 sm:px-5 py-2 rounded-xl text-[13px] sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0',
+                  'relative px-3 sm:px-4.5 py-2 rounded-xl text-[13px] sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0',
                   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60',
                   isSelected
-                    ? 'text-[#111827] dark:text-[#F9FAFB]'
-                    : 'text-[#6B7280] hover:text-[#111827] dark:text-[#8B95A5] dark:hover:text-[#F3F4F6]',
+                    ? `font-semibold ${tab.activeClass}`
+                    : 'font-medium text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]',
                 ].join(' ')}
               >
                 {isSelected && (
                   <motion.span
                     layoutId="calculator-mode-thumb"
                     transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                    className="absolute inset-0 bg-white dark:bg-[#232B38] rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.08)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+                    className="absolute inset-0 bg-white dark:bg-[#1F293D] rounded-xl shadow-[0_2px_8px_-2px_rgba(30,58,138,0.14)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.4)] border border-[#E2E8F0]/90 dark:border-[#2E3C56]"
                   />
                 )}
                 <span className="relative z-10">{tab.label}</span>
@@ -298,7 +301,7 @@ export default function App() {
                 : 'Standard calculator'
             }
             className={[
-              'w-full lg:max-w-none lg:col-span-7 rounded-[28px] bg-white dark:bg-[#161B22] border border-[#E2E6EC] dark:border-[#262E3B] shadow-[0_20px_50px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] p-5 sm:p-6 flex flex-col justify-between transition-[max-width] duration-200',
+              'w-full lg:max-w-none lg:col-span-7 rounded-[28px] bg-white/95 dark:bg-[#131A29]/95 backdrop-blur-sm border border-[#DDE5F0] dark:border-[#243045] shadow-[0_24px_60px_-24px_rgba(30,58,138,0.16)] dark:shadow-[0_28px_68px_-24px_rgba(0,0,0,0.72)] p-5 sm:p-6 flex flex-col justify-between transition-[max-width] duration-200',
               mode === 'scientific' ? 'max-w-[460px]' : 'max-w-[440px]',
             ].join(' ')}
           >
@@ -443,7 +446,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
             aria-label="Calculation history"
-            className="hidden lg:flex lg:col-span-5 w-full rounded-[28px] bg-white/75 dark:bg-[#161B22]/80 border border-[#E2E6EC] dark:border-[#262E3B] p-6 flex-col"
+            className="hidden lg:flex lg:col-span-5 w-full rounded-[28px] bg-white/80 dark:bg-[#131A29]/82 backdrop-blur-sm border border-[#DDE5F0] dark:border-[#243045] shadow-[0_18px_46px_-26px_rgba(30,58,138,0.14)] dark:shadow-[0_24px_56px_-26px_rgba(0,0,0,0.6)] p-6 flex-col"
           >
             <HistoryPanel
               history={history}

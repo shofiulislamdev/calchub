@@ -277,7 +277,7 @@ export default function LengthCalculator({
           whileTap={{ scale: 0.97 }}
           disabled={!conversion.ok}
           onClick={handleSave}
-          className="col-span-2 h-12 rounded-2xl bg-[#1D4ED8] text-white border border-[#1D4ED8] hover:bg-[#1E40AF] dark:bg-[#3B82F6] dark:border-[#3B82F6] dark:hover:bg-[#2563EB] disabled:opacity-45 disabled:pointer-events-none text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer equals-shadow whitespace-nowrap"
+          className="col-span-2 h-12 rounded-2xl bg-gradient-to-br from-[#0D9488] to-[#0284C7] text-white border border-[#0D9488]/80 hover:from-[#0F766E] hover:to-[#0369A1] dark:from-[#14B8A6] dark:to-[#0EA5E9] dark:border-[#2DD4BF]/30 disabled:opacity-45 disabled:pointer-events-none text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-[0_8px_20px_-6px_rgba(13,148,136,0.45)] whitespace-nowrap"
         >
           <AnimatePresence mode="wait" initial={false}>
             {savedFlash ? (
