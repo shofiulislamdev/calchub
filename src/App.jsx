@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { History, Moon, Sun } from 'lucide-react';
 import AreaCalculator from './components/AreaCalculator.jsx';
 import BmiCalculator from './components/BmiCalculator.jsx';
+import DataCalculator from './components/DataCalculator.jsx';
 import HistoryPanel from './components/HistoryPanel.jsx';
 import ScientificCalculator from './components/ScientificCalculator.jsx';
 import StandardCalculator from './components/StandardCalculator.jsx';
@@ -17,6 +18,7 @@ const MODES = [
   { id: 'scientific', label: 'Scientific' },
   { id: 'bmi', label: 'BMI' },
   { id: 'area', label: 'Area' },
+  { id: 'data', label: 'Data' },
 ];
 
 function loadStoredHistory() {
@@ -45,7 +47,14 @@ function loadStoredTheme() {
 function loadStoredMode() {
   try {
     const saved = window.localStorage.getItem(MODE_STORAGE_KEY);
-    if (saved === 'scientific' || saved === 'bmi' || saved === 'area') return saved;
+    if (
+      saved === 'scientific' ||
+      saved === 'bmi' ||
+      saved === 'area' ||
+      saved === 'data'
+    ) {
+      return saved;
+    }
     return 'standard';
   } catch {
     return 'standard';
@@ -62,6 +71,7 @@ export default function App() {
   const [recalledScientific, setRecalledScientific] = useState(null);
   const [recalledBmi, setRecalledBmi] = useState(null);
   const [recalledArea, setRecalledArea] = useState(null);
+  const [recalledData, setRecalledData] = useState(null);
 
   // Sync dark mode class with <html>
   useEffect(() => {
@@ -112,10 +122,12 @@ export default function App() {
       item.mode === 'scientific'
         ? 'scientific'
         : item.mode === 'bmi'
-        ? 'bmi'
-        : item.mode === 'area'
-        ? 'area'
-        : 'standard';
+          ? 'bmi'
+          : item.mode === 'area'
+            ? 'area'
+            : item.mode === 'data'
+              ? 'data'
+              : 'standard';
     setMode(targetMode);
     if (targetMode === 'scientific') {
       setRecalledScientific(item);
@@ -123,6 +135,8 @@ export default function App() {
       setRecalledBmi(item);
     } else if (targetMode === 'area') {
       setRecalledArea(item);
+    } else if (targetMode === 'data') {
+      setRecalledData(item);
     } else {
       setRecalledStandard(item);
     }
@@ -141,6 +155,7 @@ export default function App() {
   const clearRecalledScientific = useCallback(() => setRecalledScientific(null), []);
   const clearRecalledBmi = useCallback(() => setRecalledBmi(null), []);
   const clearRecalledArea = useCallback(() => setRecalledArea(null), []);
+  const clearRecalledData = useCallback(() => setRecalledData(null), []);
 
   return (
     <div className="min-h-screen studio-canvas text-[#111827] dark:text-[#F0F3F6] flex flex-col transition-colors duration-300">
@@ -196,9 +211,9 @@ export default function App() {
 
       {/* Main workspace */}
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-4 pb-10 flex flex-col items-center justify-center">
-        {/* Interactive Standard / Scientific switcher */}
+        {/* Interactive Mode Switcher */}
         <div
-          className="inline-flex items-center p-1 rounded-2xl bg-[#E9ECF0]/85 dark:bg-[#161B22] border border-[#DCE1E8] dark:border-[#262E3B] mb-6"
+          className="inline-flex items-center p-1 rounded-2xl bg-[#E9ECF0]/85 dark:bg-[#161B22] border border-[#DCE1E8] dark:border-[#262E3B] mb-6 max-w-full overflow-x-auto"
           role="tablist"
           aria-label="Calculator mode"
         >
@@ -212,7 +227,7 @@ export default function App() {
                 aria-selected={isSelected}
                 onClick={() => setMode(tab.id)}
                 className={[
-                  'relative px-3.5 sm:px-5 py-2 rounded-xl text-[13px] sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0',
+                  'relative px-3 sm:px-5 py-2 rounded-xl text-[13px] sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0',
                   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60',
                   isSelected
                     ? 'text-[#111827] dark:text-[#F9FAFB]'
@@ -242,10 +257,12 @@ export default function App() {
               mode === 'scientific'
                 ? 'Scientific calculator'
                 : mode === 'bmi'
-                ? 'BMI calculator'
-                : mode === 'area'
-                ? 'Area calculator'
-                : 'Standard calculator'
+                  ? 'BMI calculator'
+                  : mode === 'area'
+                    ? 'Area calculator'
+                    : mode === 'data'
+                      ? 'Data calculator'
+                      : 'Standard calculator'
             }
             className={[
               'w-full lg:max-w-none lg:col-span-7 rounded-[28px] bg-white dark:bg-[#161B22] border border-[#E2E6EC] dark:border-[#262E3B] shadow-[0_20px_50px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] p-5 sm:p-6 flex flex-col justify-between transition-[max-width] duration-200',
@@ -318,6 +335,22 @@ export default function App() {
                   onAddHistory={handleAddHistory}
                   recalledEntry={recalledArea}
                   onRecallConsumed={clearRecalledArea}
+                />
+              </motion.div>
+              <motion.div
+                initial={false}
+                animate={
+                  mode === 'data'
+                    ? { opacity: 1, y: 0, scale: 1 }
+                    : { opacity: 0, y: 6, scale: 0.99 }
+                }
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className={mode === 'data' ? 'flex-1 flex flex-col' : 'hidden'}
+              >
+                <DataCalculator
+                  onAddHistory={handleAddHistory}
+                  recalledEntry={recalledData}
+                  onRecallConsumed={clearRecalledData}
                 />
               </motion.div>
             </div>

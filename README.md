@@ -1,6 +1,6 @@
 # Calchub
 
-A simple, responsive calculator app with Standard, Scientific, BMI, and Area modes, built with React, JavaScript, Tailwind CSS, and Framer Motion.
+A simple, responsive calculator app with Standard, Scientific, BMI, Area, and Data modes, built with React, JavaScript, Tailwind CSS, and Framer Motion.
 
 ## Features
 
@@ -8,6 +8,7 @@ A simple, responsive calculator app with Standard, Scientific, BMI, and Area mod
 - Scientific functions (`sin`, `cos`, `tan`, inverse trig, `ln`, `log`, `√`, `xʸ`, `n!`, `π`, `e`, `DEG`/`RAD`)
 - BMI calculator with Metric/Imperial units, category scale, and healthy weight range
 - Area calculator for 6 shapes with `m`, `cm`, `ft`, `in` units and conversions
+- Data converter for `bit` to `PB` with Binary (`1024`) and Decimal (`1000`) bases
 - Smooth animations and light/dark mode
 - Live expression preview and one-click result copy
 - Calculation history saved in `localStorage`
