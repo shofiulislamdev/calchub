@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { History, Moon, Sun } from 'lucide-react';
+import BmiCalculator from './components/BmiCalculator.jsx';
 import HistoryPanel from './components/HistoryPanel.jsx';
 import ScientificCalculator from './components/ScientificCalculator.jsx';
 import StandardCalculator from './components/StandardCalculator.jsx';
@@ -13,6 +14,7 @@ const MAX_HISTORY_ITEMS = 40;
 const MODES = [
   { id: 'standard', label: 'Standard' },
   { id: 'scientific', label: 'Scientific' },
+  { id: 'bmi', label: 'BMI' },
 ];
 
 function loadStoredHistory() {
@@ -41,7 +43,8 @@ function loadStoredTheme() {
 function loadStoredMode() {
   try {
     const saved = window.localStorage.getItem(MODE_STORAGE_KEY);
-    return saved === 'scientific' ? 'scientific' : 'standard';
+    if (saved === 'scientific' || saved === 'bmi') return saved;
+    return 'standard';
   } catch {
     return 'standard';
   }
@@ -55,6 +58,7 @@ export default function App() {
 
   const [recalledStandard, setRecalledStandard] = useState(null);
   const [recalledScientific, setRecalledScientific] = useState(null);
+  const [recalledBmi, setRecalledBmi] = useState(null);
 
   // Sync dark mode class with <html>
   useEffect(() => {
@@ -89,21 +93,29 @@ export default function App() {
     }
   }, [mode]);
 
-  const handleAddHistory = useCallback((expression, result, entryMode) => {
+  const handleAddHistory = useCallback((expression, result, entryMode, extra = {}) => {
     const entry = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       expression,
       result,
       mode: entryMode,
+      ...extra,
     };
     setHistory((prev) => [entry, ...prev].slice(0, MAX_HISTORY_ITEMS));
   }, []);
 
   const handleSelectHistory = useCallback((item) => {
-    const targetMode = item.mode === 'scientific' ? 'scientific' : 'standard';
+    const targetMode =
+      item.mode === 'scientific'
+        ? 'scientific'
+        : item.mode === 'bmi'
+        ? 'bmi'
+        : 'standard';
     setMode(targetMode);
     if (targetMode === 'scientific') {
       setRecalledScientific(item);
+    } else if (targetMode === 'bmi') {
+      setRecalledBmi(item);
     } else {
       setRecalledStandard(item);
     }
@@ -120,6 +132,7 @@ export default function App() {
 
   const clearRecalledStandard = useCallback(() => setRecalledStandard(null), []);
   const clearRecalledScientific = useCallback(() => setRecalledScientific(null), []);
+  const clearRecalledBmi = useCallback(() => setRecalledBmi(null), []);
 
   return (
     <div className="min-h-screen studio-canvas text-[#111827] dark:text-[#F0F3F6] flex flex-col transition-colors duration-300">
@@ -217,13 +230,19 @@ export default function App() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-            aria-label={mode === 'scientific' ? 'Scientific calculator' : 'Standard calculator'}
+            aria-label={
+              mode === 'scientific'
+                ? 'Scientific calculator'
+                : mode === 'bmi'
+                ? 'BMI calculator'
+                : 'Standard calculator'
+            }
             className={[
               'w-full lg:max-w-none lg:col-span-7 rounded-[28px] bg-white dark:bg-[#161B22] border border-[#E2E6EC] dark:border-[#262E3B] shadow-[0_20px_50px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] p-5 sm:p-6 flex flex-col justify-between transition-[max-width] duration-200',
-              mode === 'scientific' ? 'max-w-[460px]' : 'max-w-[400px]',
+              mode === 'scientific' ? 'max-w-[460px]' : 'max-w-[440px]',
             ].join(' ')}
           >
-            {/* Keep both calculators mounted so switching modes preserves work */}
+            {/* Keep all calculators mounted so switching modes preserves work */}
             <div className="flex-1 flex flex-col">
               <motion.div
                 initial={false}
@@ -257,6 +276,22 @@ export default function App() {
                   onAddHistory={handleAddHistory}
                   recalledEntry={recalledScientific}
                   onRecallConsumed={clearRecalledScientific}
+                />
+              </motion.div>
+              <motion.div
+                initial={false}
+                animate={
+                  mode === 'bmi'
+                    ? { opacity: 1, y: 0, scale: 1 }
+                    : { opacity: 0, y: 6, scale: 0.99 }
+                }
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className={mode === 'bmi' ? 'flex-1 flex flex-col' : 'hidden'}
+              >
+                <BmiCalculator
+                  onAddHistory={handleAddHistory}
+                  recalledEntry={recalledBmi}
+                  onRecallConsumed={clearRecalledBmi}
                 />
               </motion.div>
             </div>
