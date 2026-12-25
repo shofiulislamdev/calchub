@@ -240,7 +240,7 @@ export default function App() {
       </header>
 
       {/* Main workspace */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-4 pb-10 flex flex-col items-center justify-center">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-10 flex flex-col items-center justify-start">
         {/* Interactive Mode Switcher */}
         <div
           className="inline-flex items-center p-1 rounded-2xl bg-white/70 dark:bg-[#131A29]/85 backdrop-blur-md border border-[#DCE3EE] dark:border-[#243045] shadow-[0_6px_20px_-10px_rgba(30,58,138,0.12)] mb-6 max-w-full overflow-x-auto history-scroll"
@@ -257,11 +257,11 @@ export default function App() {
                 aria-selected={isSelected}
                 onClick={() => setMode(tab.id)}
                 className={[
-                  'relative px-3 sm:px-4.5 py-2 rounded-xl text-[13px] sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0',
+                  'relative px-3 sm:px-4.5 py-2 rounded-xl text-[13px] sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0',
                   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60',
                   isSelected
-                    ? `font-semibold ${tab.activeClass}`
-                    : 'font-medium text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]',
+                    ? tab.activeClass
+                    : 'text-[#64748B] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F1F5F9]',
                 ].join(' ')}
               >
                 {isSelected && (
@@ -300,10 +300,7 @@ export default function App() {
                 ? 'Temperature calculator'
                 : 'Standard calculator'
             }
-            className={[
-              'w-full lg:max-w-none lg:col-span-7 rounded-[28px] bg-white/95 dark:bg-[#131A29]/95 backdrop-blur-sm border border-[#DDE5F0] dark:border-[#243045] shadow-[0_24px_60px_-24px_rgba(30,58,138,0.16)] dark:shadow-[0_28px_68px_-24px_rgba(0,0,0,0.72)] p-5 sm:p-6 flex flex-col justify-between transition-[max-width] duration-200',
-              mode === 'scientific' ? 'max-w-[460px]' : 'max-w-[440px]',
-            ].join(' ')}
+            className="w-full lg:max-w-none lg:col-span-7 max-w-[460px] rounded-[28px] bg-white/95 dark:bg-[#131A29]/95 backdrop-blur-sm border border-[#DDE5F0] dark:border-[#243045] shadow-[0_24px_60px_-24px_rgba(30,58,138,0.16)] dark:shadow-[0_28px_68px_-24px_rgba(0,0,0,0.72)] p-5 sm:p-6 flex flex-col justify-between"
           >
             {/* Keep all calculators mounted so switching modes preserves work */}
             <div className="flex-1 flex flex-col">
