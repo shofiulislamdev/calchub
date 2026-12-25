@@ -1,19 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Delete, History, Moon, Sun } from 'lucide-react';
-import CalcButton from './components/CalcButton.jsx';
-import Display from './components/Display.jsx';
+import { History, Moon, Sun } from 'lucide-react';
 import HistoryPanel from './components/HistoryPanel.jsx';
-import {
-  canAppendDigit,
-  computeBinary,
-  formatExpression,
-  numberToRawString,
-} from './utils/calculatorEngine.js';
+import ScientificCalculator from './components/ScientificCalculator.jsx';
+import StandardCalculator from './components/StandardCalculator.jsx';
 
 const HISTORY_STORAGE_KEY = 'calcura_history_v1';
 const THEME_STORAGE_KEY = 'calcura_theme_v1';
+const MODE_STORAGE_KEY = 'calchub_mode_v1';
 const MAX_HISTORY_ITEMS = 40;
+
+const MODES = [
+  { id: 'standard', label: 'Standard' },
+  { id: 'scientific', label: 'Scientific' },
+];
 
 function loadStoredHistory() {
   try {
@@ -38,22 +38,23 @@ function loadStoredTheme() {
   }
 }
 
-export default function App() {
-  const [displayValue, setDisplayValue] = useState('0');
-  const [firstOperand, setFirstOperand] = useState(null);
-  const [operator, setOperator] = useState(null);
-  const [waitingForOperand, setWaitingForOperand] = useState(false);
-  const [expression, setExpression] = useState('');
-  const [hasError, setHasError] = useState(false);
-  const [errorShakeCount, setErrorShakeCount] = useState(0);
-  const [resultKey, setResultKey] = useState(0);
-  const [lastOperation, setLastOperation] = useState(null);
+function loadStoredMode() {
+  try {
+    const saved = window.localStorage.getItem(MODE_STORAGE_KEY);
+    return saved === 'scientific' ? 'scientific' : 'standard';
+  } catch {
+    return 'standard';
+  }
+}
 
+export default function App() {
+  const [mode, setMode] = useState(loadStoredMode);
   const [history, setHistory] = useState(loadStoredHistory);
   const [theme, setTheme] = useState(loadStoredTheme);
   const [isMobileHistoryOpen, setIsMobileHistoryOpen] = useState(false);
-  const [pressedKey, setPressedKey] = useState(null);
-  const pressedTimerRef = useRef(null);
+
+  const [recalledStandard, setRecalledStandard] = useState(null);
+  const [recalledScientific, setRecalledScientific] = useState(null);
 
   // Sync dark mode class with <html>
   useEffect(() => {
@@ -79,275 +80,33 @@ export default function App() {
     }
   }, [history]);
 
-  const flashKey = useCallback((keyId) => {
-    setPressedKey(keyId);
-    if (pressedTimerRef.current) {
-      window.clearTimeout(pressedTimerRef.current);
+  // Persist selected calculator mode
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(MODE_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage errors
     }
-    pressedTimerRef.current = window.setTimeout(() => {
-      setPressedKey(null);
-    }, 140);
-  }, []);
+  }, [mode]);
 
-  const triggerError = useCallback((message) => {
-    setDisplayValue(message);
-    setFirstOperand(null);
-    setOperator(null);
-    setWaitingForOperand(true);
-    setHasError(true);
-    setLastOperation(null);
-    setErrorShakeCount((c) => c + 1);
-    setResultKey((k) => k + 1);
-  }, []);
-
-  const pushHistory = useCallback((exprText, resultRaw) => {
+  const handleAddHistory = useCallback((expression, result, entryMode) => {
     const entry = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      expression: exprText,
-      result: resultRaw,
+      expression,
+      result,
+      mode: entryMode,
     };
     setHistory((prev) => [entry, ...prev].slice(0, MAX_HISTORY_ITEMS));
   }, []);
 
-  const handleDigit = useCallback(
-    (digit) => {
-      if (hasError) {
-        setHasError(false);
-        setDisplayValue(digit);
-        setExpression('');
-        setWaitingForOperand(false);
-        setLastOperation(null);
-        setResultKey((k) => k + 1);
-        return;
-      }
-
-      if (waitingForOperand) {
-        setDisplayValue(digit);
-        setWaitingForOperand(false);
-        if (!operator) {
-          setExpression('');
-          setLastOperation(null);
-        }
-        setResultKey((k) => k + 1);
-        return;
-      }
-
-      if (displayValue === '0') {
-        if (digit === '0') return;
-        setDisplayValue(digit);
-        setResultKey((k) => k + 1);
-        return;
-      }
-
-      if (displayValue === '-0') {
-        setDisplayValue(`-${digit}`);
-        setResultKey((k) => k + 1);
-        return;
-      }
-
-      if (!canAppendDigit(displayValue)) return;
-
-      setDisplayValue((prev) => prev + digit);
-    },
-    [displayValue, hasError, operator, waitingForOperand]
-  );
-
-  const handleDecimal = useCallback(() => {
-    if (hasError) {
-      setHasError(false);
-      setDisplayValue('0.');
-      setExpression('');
-      setWaitingForOperand(false);
-      setLastOperation(null);
-      setResultKey((k) => k + 1);
-      return;
-    }
-
-    if (waitingForOperand) {
-      setDisplayValue('0.');
-      setWaitingForOperand(false);
-      if (!operator) {
-        setExpression('');
-        setLastOperation(null);
-      }
-      setResultKey((k) => k + 1);
-      return;
-    }
-
-    if (!displayValue.includes('.')) {
-      setDisplayValue((prev) => `${prev}.`);
-    }
-  }, [displayValue, hasError, operator, waitingForOperand]);
-
-  const handleClear = useCallback(() => {
-    // When actively typing a second number, clear current entry first
-    if (!hasError && !waitingForOperand && displayValue !== '0' && operator !== null) {
-      setDisplayValue('0');
-      setResultKey((k) => k + 1);
-      return;
-    }
-
-    setDisplayValue('0');
-    setFirstOperand(null);
-    setOperator(null);
-    setWaitingForOperand(false);
-    setExpression('');
-    setHasError(false);
-    setLastOperation(null);
-    setResultKey((k) => k + 1);
-  }, [displayValue, hasError, operator, waitingForOperand]);
-
-  const handleBackspace = useCallback(() => {
-    if (hasError) {
-      handleClear();
-      return;
-    }
-
-    if (waitingForOperand) {
-      if (!operator) {
-        setExpression('');
-      }
-      return;
-    }
-
-    if (
-      displayValue.length === 1 ||
-      (displayValue.length === 2 && displayValue.startsWith('-'))
-    ) {
-      setDisplayValue('0');
-      return;
-    }
-
-    setDisplayValue((prev) => prev.slice(0, -1));
-  }, [displayValue, handleClear, hasError, operator, waitingForOperand]);
-
-  const handleToggleSign = useCallback(() => {
-    if (hasError || displayValue === '0') return;
-    if (displayValue.startsWith('-')) {
-      setDisplayValue(displayValue.slice(1));
-    } else {
-      setDisplayValue(`-${displayValue}`);
-    }
-    setResultKey((k) => k + 1);
-  }, [displayValue, hasError]);
-
-  const handlePercent = useCallback(() => {
-    if (hasError) return;
-    const current = Number(displayValue);
-    if (Number.isNaN(current)) return;
-
-    let value;
-    if (firstOperand !== null && (operator === '+' || operator === '-')) {
-      value = (firstOperand * current) / 100;
-    } else {
-      value = current / 100;
-    }
-
-    const formatted = numberToRawString(value);
-    setDisplayValue(formatted);
-    setWaitingForOperand(false);
-    setResultKey((k) => k + 1);
-  }, [displayValue, firstOperand, hasError, operator]);
-
-  const handleOperator = useCallback(
-    (nextOperator) => {
-      if (hasError) return;
-      const inputValue = Number(displayValue);
-      if (Number.isNaN(inputValue)) return;
-
-      if (firstOperand === null) {
-        setFirstOperand(inputValue);
-        setOperator(nextOperator);
-        setExpression(formatExpression(displayValue, nextOperator));
-        setWaitingForOperand(true);
-        setLastOperation(null);
-        return;
-      }
-
-      if (operator && !waitingForOperand) {
-        const computed = computeBinary(firstOperand, operator, inputValue);
-        if (!computed.ok) {
-          triggerError(computed.error);
-          return;
-        }
-        const rawResult = numberToRawString(computed.value);
-        setDisplayValue(rawResult);
-        setFirstOperand(computed.value);
-        setOperator(nextOperator);
-        setExpression(formatExpression(rawResult, nextOperator));
-        setWaitingForOperand(true);
-        setLastOperation(null);
-        setResultKey((k) => k + 1);
-        return;
-      }
-
-      // Swap operator without computing if user changed their mind
-      setOperator(nextOperator);
-      setExpression(formatExpression(firstOperand, nextOperator));
-      setWaitingForOperand(true);
-    },
-    [displayValue, firstOperand, hasError, operator, triggerError, waitingForOperand]
-  );
-
-  const handleEquals = useCallback(() => {
-    if (hasError) return;
-
-    if (firstOperand !== null && operator) {
-      const rightOperand = Number(displayValue);
-      const exprText = formatExpression(firstOperand, operator, displayValue);
-      const computed = computeBinary(firstOperand, operator, rightOperand);
-
-      if (!computed.ok) {
-        triggerError(computed.error);
-        return;
-      }
-
-      const rawResult = numberToRawString(computed.value);
-      setDisplayValue(rawResult);
-      setExpression(`${exprText} =`);
-      setFirstOperand(null);
-      setOperator(null);
-      setWaitingForOperand(true);
-      setLastOperation({ operator, operand: rightOperand });
-      setResultKey((k) => k + 1);
-      pushHistory(exprText, rawResult);
-      return;
-    }
-
-    // Repeat last operation on consecutive "=" presses
-    if (lastOperation) {
-      const current = Number(displayValue);
-      const rightStr = numberToRawString(lastOperation.operand);
-      const exprText = formatExpression(displayValue, lastOperation.operator, rightStr);
-      const computed = computeBinary(
-        current,
-        lastOperation.operator,
-        lastOperation.operand
-      );
-
-      if (!computed.ok) {
-        triggerError(computed.error);
-        return;
-      }
-
-      const rawResult = numberToRawString(computed.value);
-      setDisplayValue(rawResult);
-      setExpression(`${exprText} =`);
-      setWaitingForOperand(true);
-      setResultKey((k) => k + 1);
-      pushHistory(exprText, rawResult);
-    }
-  }, [displayValue, firstOperand, hasError, lastOperation, operator, pushHistory, triggerError]);
-
   const handleSelectHistory = useCallback((item) => {
-    setHasError(false);
-    setDisplayValue(item.result);
-    setExpression(`${item.expression} =`);
-    setFirstOperand(null);
-    setOperator(null);
-    setWaitingForOperand(true);
-    setLastOperation(null);
-    setResultKey((k) => k + 1);
+    const targetMode = item.mode === 'scientific' ? 'scientific' : 'standard';
+    setMode(targetMode);
+    if (targetMode === 'scientific') {
+      setRecalledScientific(item);
+    } else {
+      setRecalledStandard(item);
+    }
     setIsMobileHistoryOpen(false);
   }, []);
 
@@ -359,90 +118,8 @@ export default function App() {
     setHistory([]);
   }, []);
 
-  // Compute live preview while typing second operand
-  const livePreview = useMemo(() => {
-    if (hasError || firstOperand === null || !operator || waitingForOperand) {
-      return null;
-    }
-    const right = Number(displayValue);
-    if (Number.isNaN(right)) return null;
-    const computed = computeBinary(firstOperand, operator, right);
-    if (!computed.ok) return null;
-    return numberToRawString(computed.value);
-  }, [displayValue, firstOperand, hasError, operator, waitingForOperand]);
-
-  // Global keyboard handler with tactile press highlight
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const { key } = event;
-
-      if (/^[0-9]$/.test(key)) {
-        event.preventDefault();
-        flashKey(key);
-        handleDigit(key);
-        return;
-      }
-
-      if (key === '.' || key === ',') {
-        event.preventDefault();
-        flashKey('.');
-        handleDecimal();
-        return;
-      }
-
-      if (key === '+' || key === '-' || key === '*' || key === '/') {
-        event.preventDefault();
-        flashKey(key);
-        handleOperator(key);
-        return;
-      }
-
-      if (key === 'Enter' || key === '=') {
-        event.preventDefault();
-        flashKey('=');
-        handleEquals();
-        return;
-      }
-
-      if (key === 'Backspace') {
-        event.preventDefault();
-        flashKey('backspace');
-        handleBackspace();
-        return;
-      }
-
-      if (key === 'Escape' || key === 'Delete' || key.toLowerCase() === 'c') {
-        event.preventDefault();
-        flashKey('clear');
-        handleClear();
-        return;
-      }
-
-      if (key === '%') {
-        event.preventDefault();
-        flashKey('%');
-        handlePercent();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [
-    flashKey,
-    handleBackspace,
-    handleClear,
-    handleDecimal,
-    handleDigit,
-    handleEquals,
-    handleOperator,
-    handlePercent,
-  ]);
-
-  const clearLabel =
-    !hasError && !waitingForOperand && displayValue !== '0' && operator !== null
-      ? 'C'
-      : 'AC';
+  const clearRecalledStandard = useCallback(() => setRecalledStandard(null), []);
+  const clearRecalledScientific = useCallback(() => setRecalledScientific(null), []);
 
   return (
     <div className="min-h-screen studio-canvas text-[#111827] dark:text-[#F0F3F6] flex flex-col transition-colors duration-300">
@@ -457,7 +134,7 @@ export default function App() {
             type="button"
             onClick={() => setIsMobileHistoryOpen(true)}
             aria-label="Open calculation history"
-            className="lg:hidden inline-flex items-center gap-1.5 h-10 px-3 rounded-xl text-sm font-medium text-[#374151] dark:text-[#CBD5E1] bg-white/80 dark:bg-[#161B22]/90 border border-[#E5E7EB] dark:border-[#28303D] hover:bg-white dark:hover:bg-[#1E2530] transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center gap-1.5 h-10 px-3 rounded-xl text-sm font-medium text-[#374151] dark:text-[#CBD5E1] bg-white/80 dark:bg-[#161B22]/90 border border-[#E5E7EB] dark:border-[#28303D] hover:bg-white dark:hover:bg-[#1E2530] transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <History className="w-4 h-4" strokeWidth={1.8} />
             <span>History</span>
@@ -497,194 +174,91 @@ export default function App() {
       </header>
 
       {/* Main workspace */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-10 flex items-center justify-center">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-4 pb-10 flex flex-col items-center justify-center">
+        {/* Interactive Standard / Scientific switcher */}
+        <div
+          className="inline-flex items-center p-1 rounded-2xl bg-[#E9ECF0]/85 dark:bg-[#161B22] border border-[#DCE1E8] dark:border-[#262E3B] mb-6"
+          role="tablist"
+          aria-label="Calculator mode"
+        >
+          {MODES.map((tab) => {
+            const isSelected = mode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setMode(tab.id)}
+                className={[
+                  'relative px-5 py-2 rounded-xl text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0',
+                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60',
+                  isSelected
+                    ? 'text-[#111827] dark:text-[#F9FAFB]'
+                    : 'text-[#6B7280] hover:text-[#111827] dark:text-[#8B95A5] dark:hover:text-[#F3F4F6]',
+                ].join(' ')}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId="calculator-mode-thumb"
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    className="absolute inset-0 bg-white dark:bg-[#232B38] rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.08)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch justify-items-center">
           {/* Primary Calculator Chassis */}
           <motion.section
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-            aria-label="Calculator"
-            className="w-full max-w-[400px] lg:max-w-none lg:col-span-7 rounded-[28px] bg-white dark:bg-[#161B22] border border-[#E2E6EC] dark:border-[#262E3B] shadow-[0_20px_50px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] p-5 sm:p-6 flex flex-col justify-between"
+            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+            aria-label={mode === 'scientific' ? 'Scientific calculator' : 'Standard calculator'}
+            className={[
+              'w-full lg:max-w-none lg:col-span-7 rounded-[28px] bg-white dark:bg-[#161B22] border border-[#E2E6EC] dark:border-[#262E3B] shadow-[0_20px_50px_-24px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)] p-5 sm:p-6 flex flex-col justify-between transition-[max-width] duration-200',
+              mode === 'scientific' ? 'max-w-[460px]' : 'max-w-[400px]',
+            ].join(' ')}
           >
-            <Display
-              expression={expression}
-              displayValue={displayValue}
-              livePreview={livePreview}
-              hasError={hasError}
-              resultKey={resultKey}
-              errorShakeCount={errorShakeCount}
-            />
-
-            {/* Keypad grid */}
-            <div className="grid grid-cols-4 gap-3 mt-5">
-              {/* Row 1 */}
-              <CalcButton
-                variant="clear"
-                onClick={handleClear}
-                isPressed={pressedKey === 'clear'}
-                ariaLabel={clearLabel === 'AC' ? 'All clear' : 'Clear entry'}
-                className="text-[17px] font-semibold"
+            {/* Keep both calculators mounted so switching modes preserves work */}
+            <div className="flex-1 flex flex-col">
+              <motion.div
+                initial={false}
+                animate={
+                  mode === 'standard'
+                    ? { opacity: 1, y: 0, scale: 1 }
+                    : { opacity: 0, y: 6, scale: 0.99 }
+                }
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className={mode === 'standard' ? 'flex-1 flex flex-col' : 'hidden'}
               >
-                {clearLabel}
-              </CalcButton>
-              <CalcButton
-                variant="function"
-                onClick={handleToggleSign}
-                ariaLabel="Toggle sign"
+                <StandardCalculator
+                  isActive={mode === 'standard'}
+                  onAddHistory={handleAddHistory}
+                  recalledEntry={recalledStandard}
+                  onRecallConsumed={clearRecalledStandard}
+                />
+              </motion.div>
+              <motion.div
+                initial={false}
+                animate={
+                  mode === 'scientific'
+                    ? { opacity: 1, y: 0, scale: 1 }
+                    : { opacity: 0, y: 6, scale: 0.99 }
+                }
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className={mode === 'scientific' ? 'flex-1 flex flex-col' : 'hidden'}
               >
-                ±
-              </CalcButton>
-              <CalcButton
-                variant="function"
-                onClick={handlePercent}
-                isPressed={pressedKey === '%'}
-                ariaLabel="Percent"
-              >
-                %
-              </CalcButton>
-              <CalcButton
-                variant="operator"
-                onClick={() => handleOperator('/')}
-                isActive={operator === '/' && waitingForOperand}
-                isPressed={pressedKey === '/'}
-                ariaLabel="Divide"
-                className="text-2xl"
-              >
-                ÷
-              </CalcButton>
-
-              {/* Row 2 */}
-              <CalcButton
-                onClick={() => handleDigit('7')}
-                isPressed={pressedKey === '7'}
-                ariaLabel="7"
-              >
-                7
-              </CalcButton>
-              <CalcButton
-                onClick={() => handleDigit('8')}
-                isPressed={pressedKey === '8'}
-                ariaLabel="8"
-              >
-                8
-              </CalcButton>
-              <CalcButton
-                onClick={() => handleDigit('9')}
-                isPressed={pressedKey === '9'}
-                ariaLabel="9"
-              >
-                9
-              </CalcButton>
-              <CalcButton
-                variant="operator"
-                onClick={() => handleOperator('*')}
-                isActive={operator === '*' && waitingForOperand}
-                isPressed={pressedKey === '*'}
-                ariaLabel="Multiply"
-                className="text-2xl"
-              >
-                ×
-              </CalcButton>
-
-              {/* Row 3 */}
-              <CalcButton
-                onClick={() => handleDigit('4')}
-                isPressed={pressedKey === '4'}
-                ariaLabel="4"
-              >
-                4
-              </CalcButton>
-              <CalcButton
-                onClick={() => handleDigit('5')}
-                isPressed={pressedKey === '5'}
-                ariaLabel="5"
-              >
-                5
-              </CalcButton>
-              <CalcButton
-                onClick={() => handleDigit('6')}
-                isPressed={pressedKey === '6'}
-                ariaLabel="6"
-              >
-                6
-              </CalcButton>
-              <CalcButton
-                variant="operator"
-                onClick={() => handleOperator('-')}
-                isActive={operator === '-' && waitingForOperand}
-                isPressed={pressedKey === '-'}
-                ariaLabel="Subtract"
-                className="text-2xl"
-              >
-                −
-              </CalcButton>
-
-              {/* Row 4 */}
-              <CalcButton
-                onClick={() => handleDigit('1')}
-                isPressed={pressedKey === '1'}
-                ariaLabel="1"
-              >
-                1
-              </CalcButton>
-              <CalcButton
-                onClick={() => handleDigit('2')}
-                isPressed={pressedKey === '2'}
-                ariaLabel="2"
-              >
-                2
-              </CalcButton>
-              <CalcButton
-                onClick={() => handleDigit('3')}
-                isPressed={pressedKey === '3'}
-                ariaLabel="3"
-              >
-                3
-              </CalcButton>
-              <CalcButton
-                variant="operator"
-                onClick={() => handleOperator('+')}
-                isActive={operator === '+' && waitingForOperand}
-                isPressed={pressedKey === '+'}
-                ariaLabel="Add"
-                className="text-2xl"
-              >
-                +
-              </CalcButton>
-
-              {/* Row 5 */}
-              <CalcButton
-                onClick={() => handleDigit('0')}
-                isPressed={pressedKey === '0'}
-                ariaLabel="0"
-              >
-                0
-              </CalcButton>
-              <CalcButton
-                onClick={handleDecimal}
-                isPressed={pressedKey === '.'}
-                ariaLabel="Decimal point"
-              >
-                .
-              </CalcButton>
-              <CalcButton
-                variant="function"
-                onClick={handleBackspace}
-                isPressed={pressedKey === 'backspace'}
-                ariaLabel="Backspace"
-              >
-                <Delete className="w-5 h-5" strokeWidth={1.8} />
-              </CalcButton>
-              <CalcButton
-                variant="equals"
-                onClick={handleEquals}
-                isPressed={pressedKey === '='}
-                ariaLabel="Equals"
-                className="text-2xl font-semibold"
-              >
-                =
-              </CalcButton>
+                <ScientificCalculator
+                  isActive={mode === 'scientific'}
+                  onAddHistory={handleAddHistory}
+                  recalledEntry={recalledScientific}
+                  onRecallConsumed={clearRecalledScientific}
+                />
+              </motion.div>
             </div>
           </motion.section>
 
@@ -692,7 +266,7 @@ export default function App() {
           <motion.aside
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.42, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
             aria-label="Calculation history"
             className="hidden lg:flex lg:col-span-5 w-full rounded-[28px] bg-white/75 dark:bg-[#161B22]/80 border border-[#E2E6EC] dark:border-[#262E3B] p-6 flex-col"
           >

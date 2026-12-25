@@ -79,6 +79,16 @@ export default function HistoryPanel({
                       className="flex-1 text-right px-3 py-2.5 cursor-pointer rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60"
                     >
                       <div className="font-mono text-xs text-[#6B7280] dark:text-[#8B95A5] truncate tabular-nums">
+                        {item.mode === 'scientific' && (
+                          <>
+                            <span className="font-sans text-[11px] text-[#9CA3AF] dark:text-[#64748B]">
+                              Sci
+                            </span>
+                            <span className="mx-1.5 text-[#D1D5DB] dark:text-[#334155]" aria-hidden="true">
+                              ·
+                            </span>
+                          </>
+                        )}
                         {item.expression} =
                       </div>
                       <div className="font-mono text-lg font-semibold text-[#111827] dark:text-[#F3F4F6] mt-0.5 tabular-nums truncate">
@@ -107,7 +117,7 @@ export default function HistoryPanel({
         <div className="flex flex-wrap items-center justify-between gap-y-1.5 gap-x-3 text-[12px] text-[#6B7280] dark:text-[#7E899B]">
           <span>Keyboard</span>
           <span className="font-mono text-[11px] tabular-nums">
-            0–9 · + − × ÷ · Enter · Esc
+            0–9 · + − × ÷ ^ ( ) · Enter · Esc
           </span>
         </div>
       </div>

@@ -1,10 +1,11 @@
 # Calchub
 
-A simple, responsive calculator built with React, JavaScript, Tailwind CSS, and Framer Motion.
+A simple, responsive calculator app with both Standard and Scientific modes, built with React, JavaScript, Tailwind CSS, and Framer Motion.
 
 ## Features
 
-- Basic arithmetic (`+`, `−`, `×`, `÷`, `%`, `±`, decimals)
+- Standard arithmetic (`+`, `−`, `×`, `÷`, `%`, `±`, decimals)
+- Scientific functions (`sin`, `cos`, `tan`, inverse trig, `ln`, `log`, `√`, `xʸ`, `n!`, `π`, `e`, `DEG`/`RAD`)
 - Smooth animations and light/dark mode
 - Live expression preview and one-click result copy
 - Calculation history saved in `localStorage`
