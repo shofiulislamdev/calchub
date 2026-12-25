@@ -1,0 +1,6 @@
+{
+  "name": "Calcura",
+  "description": "A clean, smooth-animated everyday calculator built with React, JavaScript, and Tailwind CSS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
