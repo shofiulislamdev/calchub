@@ -449,7 +449,7 @@ export default function App() {
       {/* Clean single-row header */}
       <header className="w-full max-w-5xl mx-auto px-5 sm:px-8 pt-6 pb-2 flex items-center justify-between gap-4">
         <span className="text-lg font-semibold tracking-tight text-[#111827] dark:text-[#F9FAFB] whitespace-nowrap shrink-0">
-          Calcura
+          Calchub
         </span>
 
         <div className="flex items-center gap-2 shrink-0">

@@ -1,4 +1,4 @@
-# Calcura
+# Calchub
 
 A simple, responsive calculator built with React, JavaScript, Tailwind CSS, and Framer Motion.
 
